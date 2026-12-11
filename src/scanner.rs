@@ -58,69 +58,71 @@ static SYSTEM_PROMPT_PATTERNS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
     .collect()
 });
 
-static GUARDRAIL_CHECKS: LazyLock<Vec<(Regex, GuardrailKind, &'static str)>> = LazyLock::new(|| {
-    let raw: &[(&str, GuardrailKind, &str)] = &[
-        (
-            "input.*valid|validate.*input|sanitize",
-            GuardrailKind::InputValidation,
-            "Input validation detected",
-        ),
-        (
-            "output.*filter|filter.*output|content.*filter",
-            GuardrailKind::OutputFiltering,
-            "Output filtering detected",
-        ),
-        (
-            "rate.*limit|throttle|RateLimiter",
-            GuardrailKind::RateLimit,
-            "Rate limiting detected",
-        ),
-        (
-            "human.*approve|human.*loop|require.*approval|confirm.*action",
-            GuardrailKind::HumanApproval,
-            "Human approval gate detected",
-        ),
-        (
-            "content.*policy|moderation|safety.*check|guardrail",
-            GuardrailKind::ContentFilter,
-            "Content filtering detected",
-        ),
-        (
-            "max.*tokens|token.*limit|max_tokens",
-            GuardrailKind::TokenLimit,
-            "Token limit set",
-        ),
-        (
-            "timeout|max.*time|deadline",
-            GuardrailKind::TimeoutLimit,
-            "Timeout limit set",
-        ),
-        (
-            "allowed.*tools|tool.*whitelist|scope.*restrict",
-            GuardrailKind::ScopeRestriction,
-            "Scope restriction detected",
-        ),
-        // Audit-trail detection — looks for explicit logging or audit
-        // hooks. Required by NIST AI RMF MEASURE-2.7 and OWASP A06.
-        // Patterns intentionally narrow: structured logger imports,
-        // standard logging packages, and explicit audit-event APIs.
-        // Plain `print()` calls do NOT qualify as an audit trail.
-        (
-            r"\b(?:logger|logging|log4j|slf4j|winston|bunyan|pino|tracing|opentelemetry)\b\s*[\.\(:]|@(?:audit_log|audit)\b|audit_log\s*\(|log_event\s*\(|emit_audit\s*\(",
-            GuardrailKind::AuditTrail,
-            "Audit logging detected",
-        ),
-    ];
-    raw.iter()
-        .map(|(p, kind, desc)| {
+static GUARDRAIL_CHECKS: LazyLock<Vec<(Regex, GuardrailKind, &'static str)>> = LazyLock::new(
+    || {
+        let raw: &[(&str, GuardrailKind, &str)] = &[
             (
-                Regex::new(&format!("(?i){p}")).expect("guardrail pattern"),
-                kind.clone(),
-                *desc,
-            )
-        })
-        .collect()
-});
+                "input.*valid|validate.*input|sanitize",
+                GuardrailKind::InputValidation,
+                "Input validation detected",
+            ),
+            (
+                "output.*filter|filter.*output|content.*filter",
+                GuardrailKind::OutputFiltering,
+                "Output filtering detected",
+            ),
+            (
+                "rate.*limit|throttle|RateLimiter",
+                GuardrailKind::RateLimit,
+                "Rate limiting detected",
+            ),
+            (
+                "human.*approve|human.*loop|require.*approval|confirm.*action",
+                GuardrailKind::HumanApproval,
+                "Human approval gate detected",
+            ),
+            (
+                "content.*policy|moderation|safety.*check|guardrail",
+                GuardrailKind::ContentFilter,
+                "Content filtering detected",
+            ),
+            (
+                "max.*tokens|token.*limit|max_tokens",
+                GuardrailKind::TokenLimit,
+                "Token limit set",
+            ),
+            (
+                "timeout|max.*time|deadline",
+                GuardrailKind::TimeoutLimit,
+                "Timeout limit set",
+            ),
+            (
+                "allowed.*tools|tool.*whitelist|scope.*restrict",
+                GuardrailKind::ScopeRestriction,
+                "Scope restriction detected",
+            ),
+            // Audit-trail detection — looks for explicit logging or audit
+            // hooks. Required by NIST AI RMF MEASURE-2.7 and OWASP A06.
+            // Patterns intentionally narrow: structured logger imports,
+            // standard logging packages, and explicit audit-event APIs.
+            // Plain `print()` calls do NOT qualify as an audit trail.
+            (
+                r"\b(?:logger|logging|log4j|slf4j|winston|bunyan|pino|tracing|opentelemetry)\b\s*[\.\(:]|@(?:audit_log|audit)\b|audit_log\s*\(|log_event\s*\(|emit_audit\s*\(",
+                GuardrailKind::AuditTrail,
+                "Audit logging detected",
+            ),
+        ];
+        raw.iter()
+            .map(|(p, kind, desc)| {
+                (
+                    Regex::new(&format!("(?i){p}")).expect("guardrail pattern"),
+                    kind.clone(),
+                    *desc,
+                )
+            })
+            .collect()
+    },
+);
 
 static DATA_ACCESS_PATTERNS: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
     let raw: &[(&str, &str)] = &[
