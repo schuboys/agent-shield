@@ -17,7 +17,7 @@ serde_yaml = "0.9"
 walkdir = "2"
 regex = "1"
 colored = "3"
-comfy-table = "7"
+comfy-table = "8"
 glob = "0.3"
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"
